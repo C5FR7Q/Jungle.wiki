@@ -1,1 +1,1 @@
-TODO
+Depends on what you want. If think that part of UI is stable and should be restored after recreating of View, feel confident to use State. But if you think it shouldn't, use Action. Action is partly about [SingleLiveEvent](http://hannesdorfmann.com/android/mosby3-mvi-7). The rule I suggested is about both, **stability** and **ability to be restored**. Even if your Toast or Snackbar should be restored after view recreation, it's not about persistence at all. 

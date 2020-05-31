@@ -10,24 +10,6 @@ If you don't use [RxBinding](https://github.com/JakeWharton/RxBinding), you'll p
 
 Let's send button click event to our view (by both ways).
 
-`fragment_my.xml`:
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android = "http://schemas.android.com/apk/res/android"
-	android:layout_width = "match_parent"
-	android:layout_height = "match_parent"
-	>
-
-	<Button
-		android:id = "@+id/my_button"
-		android:layout_width = "wrap_content"
-		android:layout_height = "wrap_content"
-		android:layout_gravity = "center"
-		/>
-
-</FrameLayout>
-```
-
 `MyEvent`:
 ```kotlin
 sealed class MyEvent {

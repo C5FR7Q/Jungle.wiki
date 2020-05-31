@@ -1,1 +1,89 @@
-TODO
+## Base
+**What is a Middleware?** Middleware is a middleman between one functionality of business logic and UI. Roughly speaking, Store is a set of Middlewares.
+
+**What should we do Store to understand, which Middleware logic should be processed?** First of all, we should transform our Event to Command, which relates only to our Middleware. This Command will be a start signal for the last one.
+
+**What Middleware should actually do?**
+1. Deal with your business logic. For example: 
+<br>`GetCoolHatsInteractor.execute()` - nice;
+<br>`AuthenticationRepository.login(userName, password)` - normal;
+<br>`RandomPhotoApi.getRandomPhotos()` - please, don't do like that.
+<br> That depends on what your architecture is.
+2. Deal with different Android-specific Utils (processing keyboard state, requesting permissions e.t.c)
+
+## Show me the code!!! ##
+
+`GetCountriesMiddleware`:
+```kotlin
+import com.github.c5fr7q.jungle.command.Command
+import com.github.c5fr7q.jungle.command.CommandResult
+import com.github.c5fr7q.jungle.command.Middleware
+import io.reactivex.Observable
+import io.reactivex.ObservableSource
+
+class GetCountriesMiddleware(
+	private val getCountriesInteractor: GetCountriesInteractor
+) : Middleware<GetCountriesMiddleware.Input>() {
+	override val inputType = Input::class.java
+
+	override fun transform(upstream: Observable<Input>): ObservableSource<CommandResult> {
+		return upstream.switchMap {
+			getCountriesInteractor.execute()
+				.map<Output> { Output.Loaded(it) }
+				.onErrorReturn { Output.Failed(it.message ?: "Can't load countries") }
+				.startWith(Output.Loading)
+		}
+	}
+
+	object Input : Command
+
+	sealed class Output : CommandResult {
+		object Loading : Output()
+		data class Loaded(val countries: List<Country>) : Output()
+		data class Failed(val error: String) : Output()
+	}
+}
+```
+`GetCountriesInteractor`:
+```kotlin
+import io.reactivex.Observable
+
+interface GetCountriesInteractor {
+	fun execute(): Observable<List<Country>>
+}
+```
+`MyStore`:
+```kotlin
+import com.github.c5fr7q.jungle.Store
+import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.schedulers.Schedulers
+
+class MyStore(
+	getCountriesMiddleware: GetCountriesMiddleware
+) : Store<MyEvent, Nothing, Nothing>(
+	foregroundScheduler = AndroidSchedulers.mainThread(),
+	backgroundScheduler = Schedulers.computation()
+) {
+	override val middlewares = listOf(getCountriesMiddleware)
+
+	override fun convertEvent(event: MyEvent) = when (event) {
+		MyEvent.MyButtonClicked -> GetCountriesMiddleware.Input
+	}
+}
+```
+**What do we have here?** By sending `MyEvent.MyButtonClicked` we request some Countries. Result of that request will be returned as `Output`. According to that result we will further update our UI.
+
+**What if my request to business logic should contain some params?** You can pass them either directly through event, or through `StatefulMiddleware` (read about it below)
+
+**What if my request to business logic doesn't return anything?** Well, you can use combination of `doOnNext` and `map{CommandResult.Nothing}`. For instance:
+```kotlin
+override fun transform(upstream: Observable<Input>): ObservableSource<CommandResult> =
+	upstream.doOnNext {
+		updatePhotoSettingsInteractor.execute(it.photoSettings)
+	}.map { CommandResult.Nothing }
+```
+
+## StatefulMiddleware
+
+
+## BoostrapCommands

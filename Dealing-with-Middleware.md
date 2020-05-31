@@ -84,6 +84,13 @@ override fun transform(upstream: Observable<Input>): ObservableSource<CommandRes
 		updatePhotoSettingsInteractor.execute(it.photoSettings)
 	}.map { CommandResult.Nothing }
 ```
+## BoostrapCommands
+Sometimes you'll need to get some data and update your UI without any user interaction. For example, a View, that shows actual news on being opened. `bootstrapCommands` in `Store` are created exactly for that purpose. All you need to do is to override that field and list all the Commands, that should be performed on `Store.attach`.
+
+Example:
+```kotlin
+override val bootstrapCommands = listOf(GetCountriesMiddleware.Input)
+``` 
 
 ## StatefulMiddleware
 If you didn't read [Producing States](https://github.com/C5FR7Q/Jungle/wiki/Producing-States) article yet, please do it first.
@@ -128,5 +135,3 @@ class DownloadMiddleware(
 ```kotlin
 override val statefulMiddlewares = listOf(downloadMiddleware)
 ```
-
-## BoostrapCommands

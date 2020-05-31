@@ -1,4 +1,4 @@
-What's a Store? Store is a middleman between your UI and business logic, between View and Model.
+**What's a Store?** Store is a middleman between your UI and business logic, between View and Model.
 If we look at that as on the black box, we'll probably see something like that:
 ![](https://user-images.githubusercontent.com/17059563/83356103-fab36b00-a38d-11ea-840a-e8d60743e7af.png)
 

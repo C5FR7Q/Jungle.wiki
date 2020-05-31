@@ -128,3 +128,6 @@ class DownloadMiddleware(
 ```kotlin
 override val statefulMiddlewares = listOf(downloadMiddleware)
 ```
+
+## Produce new Command
+If you want your Middleware's CommandResult to create new Command, you can simply override `produceCommand` in your Store. It can be useful if that result should start some Middleware processing, or when you want to pass Action to your View.

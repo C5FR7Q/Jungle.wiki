@@ -23,10 +23,7 @@ import com.github.c5fr7q.jungle.Store
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
 
-class MyStore : Store<MyEvent, Nothing, Nothing>(
-	foregroundScheduler = AndroidSchedulers.mainThread(),
-	backgroundScheduler = Schedulers.computation()
-)
+class MyStore : Store<MyEvent, Nothing, Nothing>(...)
 ```
 
 `MyFragment`(Kotlin's synthetics are used):

@@ -54,16 +54,9 @@ interface GetCountriesInteractor {
 ```
 `MyStore`:
 ```kotlin
-import com.github.c5fr7q.jungle.Store
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.schedulers.Schedulers
-
 class MyStore(
 	getCountriesMiddleware: GetCountriesMiddleware
-) : Store<MyEvent, Nothing, Nothing>(
-	foregroundScheduler = AndroidSchedulers.mainThread(),
-	backgroundScheduler = Schedulers.computation()
-) {
+) : Store<MyEvent, Nothing, Nothing>(...) {
 	override val middlewares = listOf(getCountriesMiddleware)
 
 	override fun convertEvent(event: MyEvent) = when (event) {

@@ -111,11 +111,11 @@ class DownloadMiddleware(
 ) : StatefulMiddleware<DownloadMiddleware.Input, MainItemState>() {
 	override val inputType = Input::class.java
 
-	override fun transform(upstream: Observable<Pair<Input, MainItemState>>): ObservableSource<CommandResult> =
-		upstream.switchMap { pair ->
+	override fun transform(upstream: Observable<CommandState>): ObservableSource<CommandResult> =
+		upstream.switchMap { commandState ->
 			permissionManager.requestPermission(WRITE_EXTERNAL_STORAGE)
 				.filter { it }
-				.switchMapSingle { downloadPhotoInteractor.execute(pair.second.photo!!) }
+				.switchMapSingle { downloadPhotoInteractor.execute(commandState.state.photo!!) }
 		}
 			.map { Output(it) }
 

@@ -70,12 +70,13 @@ class MyStore(
 
 **What if my request to business logic should contain some params?** You can pass them either directly through event, or through `StatefulMiddleware` (read about it below)
 
-**What if my request to business logic doesn't return anything?** Well, you can use combination of `doOnNext` and `map{CommandResult.Nothing}`. For instance:
+**What if my request to business logic doesn't return anything?** Well, you can use `doWithNothing` extension function, that is actually a combination of `doOnNext` and `map{CommandResult.Nothing}`. For instance:
 ```kotlin
 override fun transform(upstream: Observable<Input>): ObservableSource<CommandResult> =
-	upstream.doOnNext {
+	upstream.doWithNothing {
 		updatePhotoSettingsInteractor.execute(it.photoSettings)
-	}.map { CommandResult.Nothing }
+	}
+
 ```
 ## BoostrapCommands
 Sometimes you'll need to get some data and update your UI without any user interaction. For example, a View, that shows actual news on being opened. `bootstrapCommands` in `Store` are created exactly for that purpose. All you need to do is to override that field and list all the Commands, that should be performed on `Store.attach`.
